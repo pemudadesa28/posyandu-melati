@@ -709,7 +709,6 @@
 
         <!-- Daftar Kartu Arsip -->
         <div id="archive-list-container" class="p-4 overflow-y-auto space-y-3 flex-1">
-          <!-- Diisi secara dinamis oleh JS dari Firestore -->
           <div class="text-center py-10 text-slate-400 text-xs">
             <i class="fa-solid fa-spinner fa-spin text-xl mb-2 text-teal-600"></i>
             <p>Memuat daftar laporan dari cloud...</p>
@@ -757,20 +756,19 @@
   <!-- SCRIPT FIREBASE FIRESTORE & LOGIKA APLIKASI -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Konfigurasi Firebase dari environment
+    // Konfigurasi Firebase Resmi Proyek posyandu-melati-25c6d
     const appId = 'posyandu-tolutu-app';
-      const firebaseConfig = {
-        apiKey: "AIzaSyDMhkNqXnTcPzykXymvVE9C0_x5cJletJY",
-        authDomain: "posyandu-melati-25c6d.firebaseapp.com",
-        projectId: "posyandu-melati-25c6d",
-        storageBucket: "posyandu-melati-25c6d.firebasestorage.app",
-        messagingSenderId: "327739570385",
-        appId: "1:327739570385:web:b4dd9def9a827c582dedf0"
-      };
-
+    const firebaseConfig = {
+      apiKey: "AIzaSyDMhkNqXnTcPZykXymvVE9C0_x5cJLetJY",
+      authDomain: "posyandu-melati-25c6d.firebaseapp.com",
+      projectId: "posyandu-melati-25c6d",
+      storageBucket: "posyandu-melati-25c6d.firebasestorage.app",
+      messagingSenderId: "327739570385",
+      appId: "1:327739570385:web:b4dd9def9a827c582dedf0"
+    };
 
     let app = null;
     let auth = null;
@@ -779,8 +777,8 @@
     let unsubscribeReports = null;
 
     // State Aplikasi
-    let currentDocId = null; // null berarti draf baru; string berarti sedang mengedit dokumen Firestore
-    let savedReports = [];   // Array daftar laporan dari Firestore
+    let currentDocId = null;
+    let savedReports = [];
     let currentZoom = 1.0;
     let pendingConfirmAction = null;
 
@@ -890,11 +888,6 @@
 
     let formData = { ...DEFAULT_DATA };
 
-    // =========================================================================
-    // PEMBANGUN BLOK KONTEN & PAGINASI OTOMATIS KERTAS F4 (215mm x 330mm)
-    // MARGIN: Top 2.54cm, Bottom 2.54cm, Left 2.54cm, Right 2.54cm, Gutter 0cm
-    // FONT: Times New Roman 12pt, Spasi Normal Lega (1.35)
-    // =========================================================================
     function valOrDots(val, dots = '..........') {
       const cleaned = val !== undefined && val !== null ? String(val).trim() : '';
       return cleaned !== '' ? escapeHtml(cleaned) : dots;
@@ -954,8 +947,8 @@
           })
           .join('');
 
-      const imunRowsPart1 = renderImunRows(0, 10);  // Nomor 1 - 10 (Di Halaman 1)
-      const imunRowsPart2 = renderImunRows(10, 17); // Nomor 11 - 17 (Di Halaman 2)
+      const imunRowsPart1 = renderImunRows(0, 10);
+      const imunRowsPart2 = renderImunRows(10, 17);
 
       return [
         // BLOK 1: KOP & IDENTITAS KEGIATAN
@@ -1312,16 +1305,11 @@
       if (!container) return;
 
       const blocks = buildDocumentBlocks();
-
-      // Pisahkan menjadi 2 halaman F4 sesuai susunan gambar:
-      // Halaman 1: Kop, Identitas, I. Petugas, II. Peserta, III. Penimbangan Balita, IV. Imunisasi (1 - 10)
-      // Halaman 2: IV. Imunisasi (11 - 17), V. Pemberian Obat Cacing, Penutup & Tanda Tangan
       const pages = [
         blocks.slice(0, 5),
         blocks.slice(5)
       ];
 
-      // Render lembaran kertas F4 ke DOM
       const totalPages = pages.length;
       container.innerHTML = pages
         .map((pageBlocks, idx) => {
@@ -1349,35 +1337,27 @@
     }
 
     // =========================================================================
-    // INISIALISASI FIREBASE & AUTENTIKASI
+    // INISIALISASI FIREBASE & FIRESTORE
     // =========================================================================
     async function initFirebase() {
-      if (!firebaseConfig) {
-        updateCloudStatus('error', 'Mode Offline');
-        return;
-      }
-
       try {
         app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
 
-        // RULE 3: Autentikasi terlebih dahulu sebelum mengakses Firestore
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
+        // Coba sign-in anonim, dan tetap lanjut sambungkan Firestore meskipun tanpa token auth
+        try {
           await signInAnonymously(auth);
+        } catch (authErr) {
+          console.warn('Info auth anonim:', authErr.code || authErr.message);
         }
 
         onAuthStateChanged(auth, (user) => {
           currentUser = user;
-          if (user) {
-            updateCloudStatus('online', 'Tersimpan Online');
-            subscribeToReports();
-          } else {
-            updateCloudStatus('offline', 'Terputus');
-          }
         });
+
+        // Langsung hubungkan ke Firestore Database
+        subscribeToReports();
       } catch (error) {
         console.error('Gagal menginisialisasi Firebase:', error);
         updateCloudStatus('error', 'Gagal Koneksi');
@@ -1386,20 +1366,18 @@
 
     // Listener Real-Time Daftar Laporan dari Firestore
     function subscribeToReports() {
-      if (!db || !currentUser) return;
+      if (!db) return;
 
       if (unsubscribeReports) {
         unsubscribeReports();
       }
 
-      // RULE 1: Gunakan path strict /artifacts/{appId}/public/data/laporan_posyandu
-      // agar dapat diakses lintas perangkat (HP & Laptop) oleh kader/bidan desa
       const reportsCol = collection(db, 'artifacts', appId, 'public', 'data', 'laporan_posyandu');
 
-      // RULE 2: Query sederhana tanpa orderBy/where majemuk, urutkan di memori JS
       unsubscribeReports = onSnapshot(
         reportsCol,
         (snapshot) => {
+          updateCloudStatus('online', 'Tersimpan Online');
           const items = [];
           snapshot.forEach((docSnap) => {
             items.push({
@@ -1408,7 +1386,6 @@
             });
           });
 
-          // Urutkan berdasarkan waktu diperbarui terbaru di memori JS
           items.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
           savedReports = items;
 
@@ -1417,6 +1394,7 @@
         },
         (error) => {
           console.error('Error membaca arsip Firestore:', error);
+          updateCloudStatus('error', 'Gagal Koneksi');
           showToast('Gagal memuat daftar arsip online.', 'error');
         }
       );
@@ -1424,14 +1402,13 @@
 
     // Simpan atau Perbarui Laporan ke Firestore
     window.saveReportToCloud = async function () {
-      if (!db || !currentUser) {
-        showToast('Koneksi cloud belum siap. Periksa jaringan internet Anda.', 'error');
+      if (!db) {
+        showToast('Koneksi database belum siap. Periksa jaringan internet Anda.', 'error');
         return;
       }
 
       const btn = document.getElementById('btn-save-cloud');
       const btnText = document.getElementById('btn-save-text');
-      const originalText = btnText.textContent;
 
       try {
         btn.disabled = true;
@@ -1441,16 +1418,14 @@
         const payload = {
           ...formData,
           updatedAt: Date.now(),
-          updatedBy: currentUser.uid
+          updatedBy: currentUser ? currentUser.uid : 'kader-posyandu'
         };
 
         if (currentDocId) {
-          // Perbarui dokumen yang sedang diedit
           const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'laporan_posyandu', currentDocId);
           await updateDoc(docRef, payload);
           showToast('Perubahan laporan berhasil diperbarui di cloud!', 'success');
         } else {
-          // Buat dokumen laporan baru
           payload.createdAt = Date.now();
           const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'laporan_posyandu');
           const newDocRef = await addDoc(colRef, payload);
@@ -1484,7 +1459,6 @@
       updateActiveDocBanner();
       renderArchiveList();
 
-      // Pindah otomatis ke tampilan Input Data di mobile maupun desktop
       switchMobileView('input');
       switchDesktopLeftTab('input');
 
@@ -1492,12 +1466,12 @@
       showToast(`Membuka laporan (${labelBulan}) untuk diedit.`, 'info');
     };
 
-    // Duplikat Laporan (Membuat draf baru dari data bulan lalu)
+    // Duplikat Laporan
     window.duplicateReport = function (reportId) {
       const target = savedReports.find((r) => r.id === reportId);
       if (!target) return;
 
-      currentDocId = null; // Set null agar disimpan sebagai laporan baru
+      currentDocId = null;
       const { id, createdAt, updatedAt, updatedBy, ...cleanFields } = target;
       formData = { ...DEFAULT_DATA, ...cleanFields };
 
@@ -1524,7 +1498,7 @@
         'Ya, Hapus',
         async () => {
           try {
-            if (!db || !currentUser) return;
+            if (!db) return;
             const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'laporan_posyandu', reportId);
             await deleteDoc(docRef);
 
@@ -1541,7 +1515,7 @@
       );
     };
 
-    // Buat Laporan Baru (Kosongkan Form)
+    // Buat Laporan Baru
     window.promptNewReport = function () {
       openConfirmModal(
         'Buat Laporan Baru?',
@@ -1842,7 +1816,7 @@
     window.adjustAutoScale = function () {
       const container = document.getElementById('panel-preview');
       const availableWidth = (container ? container.clientWidth : window.innerWidth) - 24;
-      const f4WidthPx = 813; // ~215mm pada 96dpi
+      const f4WidthPx = 813;
       if (availableWidth < f4WidthPx) {
         currentZoom = Math.max(0.38, +(availableWidth / f4WidthPx).toFixed(2));
       } else {
@@ -1868,8 +1842,6 @@
 
     // =========================================================================
     // EKSPOR MICROSOFT WORD (.doc) UKURAN KERTAS F4 (21.5cm x 33.0cm)
-    // MARGIN: Top 2.54cm, Bottom 2.54cm, Left 2.54cm, Right 2.54cm, Gutter 0cm
-    // FONT: Times New Roman 12pt (Mendukung 2 halaman otomatis tanpa memotong blok)
     // =========================================================================
     function getExportBaseFileName() {
       const rawBulan = (formData.bulanLaporan || '').trim();
@@ -1940,8 +1912,7 @@
     };
 
     // =========================================================================
-    // EKSPOR PDF MULTI-HALAMAN F4 (215mm x 330mm) MENGGUNAKAN KLON SKALA 1:1
-    // MARGIN: 25.4mm (2.54cm) & FONT: 12pt
+    // EKSPOR PDF MULTI-HALAMAN F4 (215mm x 330mm)
     // =========================================================================
     window.exportToPDF = async function () {
       const btn = document.getElementById('btn-export-pdf');
