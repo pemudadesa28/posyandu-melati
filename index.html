@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Hasil Kegiatan Posyandu - Desa Tolutu</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome untuk Ikon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter untuk UI & Tinos (kompatibel Times New Roman) untuk Preview -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <!-- html2canvas & jsPDF untuk Ekspor PDF F4 Presisi Tinggi -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+    }
+
+    /* Gaya Lembar Kertas F4 (215mm x 330mm) dengan Margin 2,54 cm (25.4mm) semua sisi, Gutter 0cm */
+    .f4-sheet {
+      width: 215mm;
+      height: 330mm;
+      min-height: 330mm;
+      max-height: 330mm;
+      overflow: hidden;
+      background: #ffffff;
+      color: #000000;
+      font-family: 'Times New Roman', 'Tinos', Times, serif;
+      font-size: 12pt;
+      line-height: 1.35;
+      padding: 25.4mm 25.4mm 25.4mm 25.4mm;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      box-sizing: border-box;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* Tabel Dokumen Resmi (Lebar area efektif: 215mm - 50.8mm = 164.2mm) */
+    .doc-table {
+      width: 164.2mm;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-family: 'Times New Roman', 'Tinos', Times, serif;
+      font-size: 12pt;
+      line-height: 1.25;
+      color: #000000;
+      margin: 0;
+      padding: 0;
+    }
+
+    .doc-table td {
+      padding: 1.2pt 0;
+      vertical-align: top;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .doc-section-title {
+      font-family: 'Times New Roman', 'Tinos', Times, serif;
+      font-size: 12pt;
+      font-weight: bold;
+      line-height: 1.25;
+      margin-top: 7pt;
+      margin-bottom: 2pt;
+      color: #000000;
+    }
+
+    .doc-block {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .page-indicator-pill {
+      width: 215mm;
+      margin: 0 auto 6px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      color: #475569;
+    }
+
+    /* Custom Scrollbar untuk Panel Form */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Pengaturan Cetak Browser (Ukuran F4: 215mm x 330mm, Margin 2.54cm per lembar) */
+    @media print {
+      @page {
+        size: 215mm 330mm;
+        margin: 0;
+      }
+      html, body {
+        width: 215mm !important;
+        height: auto !important;
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      main {
+        display: block !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #panel-preview {
+        display: block !important;
+        width: 215mm !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+      #preview-outer-box,
+      #preview-scale-wrapper,
+      #f4-pages-container {
+        display: block !important;
+        width: 215mm !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        transform: none !important;
+        overflow: visible !important;
+      }
+      .f4-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 215mm !important;
+        height: 330mm !important;
+        min-height: 330mm !important;
+        max-height: 330mm !important;
+        padding: 25.4mm 25.4mm 25.4mm 25.4mm !important;
+        transform: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .f4-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-teal-100 selection:text-teal-900 pb-16 lg:pb-0">
+
+  <!-- Toast Notification (Pengganti alert) -->
+  <div id="toast-box" class="no-print fixed bottom-20 lg:bottom-5 right-4 sm:right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="flex items-center gap-3 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 text-sm font-medium max-w-sm">
+      <i id="toast-icon" class="fa-solid fa-circle-check text-teal-400 text-base shrink-0"></i>
+      <span id="toast-msg">Notifikasi</span>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Umum (Pengganti confirm) -->
+  <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center gap-3 mb-3">
+        <div id="confirm-icon-box" class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i id="confirm-icon" class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+      </div>
+      <p id="confirm-desc" class="text-sm text-slate-600 mb-6 leading-relaxed">
+        Apakah Anda yakin ingin melanjutkan tindakan ini?
+      </p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeConfirmModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          Batal
+        </button>
+        <button id="confirm-action-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar Utama -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-4 lg:px-6 py-2.5 sm:py-3 shadow-xs">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand / Judul & Status Cloud -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i class="fa-solid fa-file-medical text-base sm:text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base lg:text-lg font-bold text-slate-900 leading-tight">Laporan Posyandu Tolutu</h1>
+            <!-- Indikator Status Cloud -->
+            <span id="cloud-status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
+              <span id="cloud-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+              <span id="cloud-status-text">Menghubungkan...</span>
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">Desa Tolutu • Penyimpanan Online & Format Kertas F4 (215mm × 330mm)</p>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Utama -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Simpan ke Cloud -->
+        <button id="btn-save-cloud" onclick="saveReportToCloud()" class="px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition flex items-center gap-1.5">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span id="btn-save-text">Simpan Laporan</span>
+        </button>
+
+        <!-- Buat Laporan Baru -->
+        <button onclick="promptNewReport()" class="px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5" title="Kosongkan form untuk membuat laporan baru">
+          <i class="fa-solid fa-file-circle-plus text-teal-600"></i>
+          <span class="hidden md:inline">Laporan Baru</span>
+        </button>
+
+        <div class="h-5 w-px bg-slate-200 mx-0.5 hidden sm:block"></div>
+
+        <!-- Ekspor Word -->
+        <button onclick="exportToWord()" class="px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition flex items-center gap-1.5" title="Unduh format Microsoft Word (.doc) ukuran F4">
+          <i class="fa-solid fa-file-word"></i>
+          <span class="hidden sm:inline">Word (.doc)</span>
+          <span class="sm:hidden">Word</span>
+        </button>
+
+        <!-- Ekspor PDF -->
+        <button id="btn-export-pdf" onclick="exportToPDF()" class="px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition flex items-center gap-1.5" title="Unduh format PDF ukuran F4">
+          <i class="fa-solid fa-file-pdf"></i>
+          <span class="hidden sm:inline">PDF (F4)</span>
+          <span class="sm:hidden">PDF</span>
+        </button>
+
+        <!-- Cetak Browser -->
+        <button onclick="printDocument()" class="px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition flex items-center gap-1.5" title="Cetak langsung ukuran F4 via dialog print browser">
+          <i class="fa-solid fa-print"></i>
+          <span class="hidden sm:inline">Cetak (F4)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigasi Tab Khusus Mobile (< 1024px) -->
+  <nav class="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] flex items-center justify-around gap-1">
+    <button id="mob-tab-input" onclick="switchMobileView('input')" class="flex-1 py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-teal-700 bg-teal-50 font-semibold transition">
+      <i class="fa-solid fa-pen-to-square text-base"></i>
+      <span class="text-[11px]">Input Data</span>
+    </button>
+    <button id="mob-tab-preview" onclick="switchMobileView('preview')" class="flex-1 py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-slate-800 font-medium transition">
+      <i class="fa-solid fa-file-lines text-base"></i>
+      <span class="text-[11px]">Pratinjau F4</span>
+    </button>
+    <button id="mob-tab-archive" onclick="switchMobileView('archive')" class="flex-1 py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-slate-800 font-medium transition relative">
+      <div class="relative">
+        <i class="fa-solid fa-folder-open text-base"></i>
+        <span id="mob-archive-badge" class="hidden absolute -top-1.5 -right-3 bg-teal-600 text-white text-[9px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+      </div>
+      <span class="text-[11px]">Arsip Laporan</span>
+    </button>
+  </nav>
+
+  <!-- Layout Utama Split-Screen -->
+  <main class="max-w-[1600px] mx-auto flex flex-col lg:flex-row min-h-[calc(100vh-66px)]">
+
+    <!-- PANEL KIRI: FORMULIR INPUT & ARSIP LAPORAN -->
+    <section id="panel-left" class="no-print w-full lg:w-[480px] xl:w-[520px] shrink-0 bg-white border-r border-slate-200 flex flex-col lg:h-[calc(100vh-66px)] lg:sticky lg:top-[66px]">
+      
+      <!-- Banner Status Dokumen Aktif -->
+      <div id="active-doc-banner" class="px-4 py-2 bg-teal-50/90 border-b border-teal-100 flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 truncate">
+          <i id="active-doc-icon" class="fa-solid fa-file-pen text-teal-600 shrink-0"></i>
+          <span id="active-doc-label" class="font-semibold text-teal-900 truncate">Draf Laporan Baru (Belum Disimpan)</span>
+        </div>
+        <button onclick="fillSampleData()" class="shrink-0 text-[11px] font-semibold text-teal-700 hover:text-teal-900 underline">
+          Isi Contoh
+        </button>
+      </div>
+
+      <!-- Switcher Sub-Tab Desktop (Form Input vs Arsip Tersimpan) -->
+      <div class="hidden lg:flex p-2.5 bg-slate-50 border-b border-slate-200 gap-2">
+        <button id="desk-tab-input" onclick="switchDesktopLeftTab('input')" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-teal-600 text-white shadow-xs transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span>Formulir Input Data</span>
+        </button>
+        <button id="desk-tab-archive" onclick="switchDesktopLeftTab('archive')" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-box-archive text-teal-600"></i>
+          <span>Arsip Laporan</span>
+          <span id="desk-archive-count" class="bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded-full text-[10px] font-bold">0</span>
+        </button>
+      </div>
+
+      <!-- VIEW 1: FORMULIR INPUT DATA -->
+      <div id="view-input-wrapper" class="flex-1 flex flex-col overflow-hidden">
+        <!-- Navigasi Lompat Bagian Form -->
+        <div class="p-2.5 bg-slate-50/80 border-b border-slate-200 overflow-x-auto shrink-0">
+          <div class="flex gap-1.5 min-w-max">
+            <button onclick="scrollToSection('sec-identitas')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-teal-500 hover:text-teal-700 transition">
+              Identitas
+            </button>
+            <button onclick="scrollToSection('sec-petugas')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-teal-500 hover:text-teal-700 transition">
+              I. Petugas
+            </button>
+            <button onclick="scrollToSection('sec-peserta')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-teal-500 hover:text-teal-700 transition">
+              II. Peserta
+            </button>
+            <button onclick="scrollToSection('sec-penimbangan')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-teal-500 hover:text-teal-700 transition">
+              III. Timbang
+            </button>
+            <button onclick="scrollToSection('sec-imunisasi')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-teal-500 hover:text-teal-700 transition">
+              IV. Imunisasi
+            </button>
+            <button onclick="scrollToSection('sec-obat-ttd')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-teal-500 hover:text-teal-700 transition">
+              V. Obat & TTD
+            </button>
+          </div>
+        </div>
+
+        <!-- Konten Form Scrollable -->
+        <div id="form-scroll-container" class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
+
+          <!-- BAGIAN 0: IDENTITAS KEGIATAN -->
+          <div id="sec-identitas" class="bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <h2 class="text-sm font-bold text-teal-800 uppercase tracking-wide flex items-center gap-2">
+                <i class="fa-solid fa-hospital-user text-teal-600"></i> Identitas Kegiatan
+              </h2>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">a. Nama posyandu</label>
+              <input type="text" data-field="namaPosyandu" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-hidden transition" placeholder="MELATI DESA TOLUTU" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">b. Hari / tanggal</label>
+                <input type="text" data-field="hariTanggal" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-hidden transition" placeholder="Misal: Kamis, 03 Desember 2026" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">c. Waktu</label>
+                <input type="text" data-field="waktu" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-hidden transition" placeholder="Misal: 08.00 WITA - Selesai" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">d. Tempat</label>
+              <input type="text" data-field="tempat" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-hidden transition" placeholder="Gedung Posyandu Desa Tolutu" />
+            </div>
+          </div>
+
+          <!-- BAGIAN I: PETUGAS -->
+          <div id="sec-petugas" class="bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80 space-y-3">
+            <h2 class="text-sm font-bold text-teal-800 uppercase tracking-wide border-b border-slate-200 pb-2 flex items-center gap-2">
+              <i class="fa-solid fa-user-nurse text-teal-600"></i> I. Petugas
+            </h2>
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-3">
+                <label class="text-xs font-medium text-slate-700">1. Petugas kesehatan yang hadir</label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input type="number" min="0" data-field="petugasKesehatan" class="w-20 px-2.5 py-1.5 text-sm text-center bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  <span class="text-xs text-slate-500 w-10">Orang</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <label class="text-xs font-medium text-slate-700">2. Petugas kader posyandu yang hadir</label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input type="number" min="0" data-field="petugasKader" class="w-20 px-2.5 py-1.5 text-sm text-center bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  <span class="text-xs text-slate-500 w-10">Orang</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <label class="text-xs font-medium text-slate-700">3. Petugas KPM yang hadir</label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input type="number" min="0" data-field="petugasKpm" class="w-20 px-2.5 py-1.5 text-sm text-center bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  <span class="text-xs text-slate-500 w-10">Orang</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BAGIAN II: PESERTA -->
+          <div id="sec-peserta" class="bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80 space-y-3">
+            <h2 class="text-sm font-bold text-teal-800 uppercase tracking-wide border-b border-slate-200 pb-2 flex items-center gap-2">
+              <i class="fa-solid fa-users text-teal-600"></i> II. Peserta
+            </h2>
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-3">
+                <label class="text-xs font-medium text-slate-700">1. Jumlah balita seluruhnya</label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input type="number" min="0" data-field="balitaTotal" class="w-20 px-2.5 py-1.5 text-sm text-center bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  <span class="text-xs text-slate-500 w-10">Orang</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <label class="text-xs font-medium text-slate-700">2. Jumlah balita yang hadir</label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input type="number" min="0" data-field="balitaHadir" class="w-20 px-2.5 py-1.5 text-sm text-center bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  <span class="text-xs text-slate-500 w-10">Orang</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <label class="text-xs font-medium text-slate-700">3. Jumlah ibu hamil seluruhnya</label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input type="number" min="0" data-field="bumilTotal" class="w-20 px-2.5 py-1.5 text-sm text-center bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  <span class="text-xs text-slate-500 w-10">Orang</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <label class="text-xs font-medium text-slate-700">4. Jumlah ibu hamil yang hadir</label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input type="number" min="0" data-field="bumilHadir" class="w-20 px-2.5 py-1.5 text-sm text-center bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  <span class="text-xs text-slate-500 w-10">Orang</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <label class="text-xs font-medium text-slate-700">5. Jumlah ibu menyusui seluruhnya</label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input type="number" min="0" data-field="busuiTotal" class="w-20 px-2.5 py-1.5 text-sm text-center bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  <span class="text-xs text-slate-500 w-10">Orang</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <label class="text-xs font-medium text-slate-700">6. Jumlah ibu menyusui yang hadir</label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input type="number" min="0" data-field="busuiHadir" class="w-20 px-2.5 py-1.5 text-sm text-center bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  <span class="text-xs text-slate-500 w-10">Orang</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <label class="text-xs font-medium text-slate-700">7. Jumlah remaja putri seluruhnya</label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input type="number" min="0" data-field="rematriTotal" class="w-20 px-2.5 py-1.5 text-sm text-center bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  <span class="text-xs text-slate-500 w-10">Orang</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <label class="text-xs font-medium text-slate-700">8. Jumlah remaja putri yang hadir</label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input type="number" min="0" data-field="rematriHadir" class="w-20 px-2.5 py-1.5 text-sm text-center bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  <span class="text-xs text-slate-500 w-10">Orang</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <label class="text-xs font-medium text-slate-700">9. Jumlah lansia seluruhnya</label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input type="number" min="0" data-field="lansiaTotal" class="w-20 px-2.5 py-1.5 text-sm text-center bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  <span class="text-xs text-slate-500 w-10">Orang</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <label class="text-xs font-medium text-slate-700">10. Jumlah lansia yang hadir</label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input type="number" min="0" data-field="lansiaHadir" class="w-20 px-2.5 py-1.5 text-sm text-center bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  <span class="text-xs text-slate-500 w-10">Orang</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <label class="text-xs font-medium text-slate-700">11. Jumlah Balita Swiping</label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input type="number" min="0" data-field="balitaSwiping" class="w-20 px-2.5 py-1.5 text-sm text-center bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  <span class="text-xs text-slate-500 w-10">Orang</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BAGIAN III: PENIMBANGAN BALITA -->
+          <div id="sec-penimbangan" class="bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80 space-y-3">
+            <h2 class="text-sm font-bold text-teal-800 uppercase tracking-wide border-b border-slate-200 pb-2 flex items-center gap-2">
+              <i class="fa-solid fa-weight-scale text-teal-600"></i> III. Penimbangan Balita
+            </h2>
+
+            <div class="space-y-3">
+              <!-- 1. Naik -->
+              <div class="bg-white p-3 rounded-xl border border-slate-200/70">
+                <div class="text-xs font-bold text-slate-800 mb-2">1. Naik :</div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] text-slate-500 mb-1">Laki-laki (Orang)</label>
+                    <input type="number" min="0" data-field="naikL" class="w-full px-2.5 py-1.5 text-sm text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-500 mb-1">Perempuan (Orang)</label>
+                    <input type="number" min="0" data-field="naikP" class="w-full px-2.5 py-1.5 text-sm text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. Tetap -->
+              <div class="bg-white p-3 rounded-xl border border-slate-200/70">
+                <div class="text-xs font-bold text-slate-800 mb-2">2. Tetap :</div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] text-slate-500 mb-1">Laki-laki (Orang)</label>
+                    <input type="number" min="0" data-field="tetapL" class="w-full px-2.5 py-1.5 text-sm text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-500 mb-1">Perempuan (Orang)</label>
+                    <input type="number" min="0" data-field="tetapP" class="w-full px-2.5 py-1.5 text-sm text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. Turun -->
+              <div class="bg-white p-3 rounded-xl border border-slate-200/70">
+                <div class="text-xs font-bold text-slate-800 mb-2">3. Turun :</div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] text-slate-500 mb-1">Laki-laki (Orang)</label>
+                    <input type="number" min="0" data-field="turunL" class="w-full px-2.5 py-1.5 text-sm text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-500 mb-1">Perempuan (Orang)</label>
+                    <input type="number" min="0" data-field="turunP" class="w-full px-2.5 py-1.5 text-sm text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BAGIAN IV: IMUNISASI -->
+          <div id="sec-imunisasi" class="bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80 space-y-3">
+            <h2 class="text-sm font-bold text-teal-800 uppercase tracking-wide border-b border-slate-200 pb-2 flex items-center gap-2">
+              <i class="fa-solid fa-syringe text-teal-600"></i> IV. Imunisasi (17 Jenis)
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                <label class="text-xs font-medium text-slate-700">1. Hepatitis B</label>
+                <input type="number" min="0" data-field="imun1" class="w-16 px-2 py-1 text-xs text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+              </div>
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                <label class="text-xs font-medium text-slate-700">2. BCG</label>
+                <input type="number" min="0" data-field="imun2" class="w-16 px-2 py-1 text-xs text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+              </div>
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                <label class="text-xs font-medium text-slate-700">3. Polio 1</label>
+                <input type="number" min="0" data-field="imun3" class="w-16 px-2 py-1 text-xs text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+              </div>
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                <label class="text-xs font-medium text-slate-700">4. DPT 1</label>
+                <input type="number" min="0" data-field="imun4" class="w-16 px-2 py-1 text-xs text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+              </div>
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                <label class="text-xs font-medium text-slate-700">5. Polio 2</label>
+                <input type="number" min="0" data-field="imun5" class="w-16 px-2 py-1 text-xs text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+              </div>
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                <label class="text-xs font-medium text-slate-700">6. DPT 2</label>
+                <input type="number" min="0" data-field="imun6" class="w-16 px-2 py-1 text-xs text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+              </div>
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                <label class="text-xs font-medium text-slate-700">7. Polio 3</label>
+                <input type="number" min="0" data-field="imun7" class="w-16 px-2 py-1 text-xs text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+              </div>
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                <label class="text-xs font-medium text-slate-700">8. DPT 3</label>
+                <input type="number" min="0" data-field="imun8" class="w-16 px-2 py-1 text-xs text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+              </div>
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                <label class="text-xs font-medium text-slate-700">9. Polio 4</label>
+                <input type="number" min="0" data-field="imun9" class="w-16 px-2 py-1 text-xs text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+              </div>
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                <label class="text-xs font-medium text-slate-700">10. Polio sunti (IPV)</label>
+                <input type="number" min="0" data-field="imun10" class="w-16 px-2 py-1 text-xs text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+              </div>
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                <label class="text-xs font-medium text-slate-700">11. Campak – Rubella</label>
+                <input type="number" min="0" data-field="imun11" class="w-16 px-2 py-1 text-xs text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+              </div>
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                <label class="text-xs font-medium text-slate-700">12. DPT Lanjutan</label>
+                <input type="number" min="0" data-field="imun12" class="w-16 px-2 py-1 text-xs text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+              </div>
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                <label class="text-xs font-medium text-slate-700">13. Campak rubella lanjutan</label>
+                <input type="number" min="0" data-field="imun13" class="w-16 px-2 py-1 text-xs text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+              </div>
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                <label class="text-xs font-medium text-slate-700">14. PCV 1</label>
+                <input type="number" min="0" data-field="imun14" class="w-16 px-2 py-1 text-xs text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+              </div>
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                <label class="text-xs font-medium text-slate-700">15. PCV 2</label>
+                <input type="number" min="0" data-field="imun15" class="w-16 px-2 py-1 text-xs text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+              </div>
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                <label class="text-xs font-medium text-slate-700">16. Japanese Encephalitis</label>
+                <input type="number" min="0" data-field="imun16" class="w-16 px-2 py-1 text-xs text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+              </div>
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70 sm:col-span-2">
+                <label class="text-xs font-medium text-slate-700">17. PCV 3</label>
+                <input type="number" min="0" data-field="imun17" class="w-16 px-2 py-1 text-xs text-center bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+              </div>
+            </div>
+          </div>
+
+          <!-- BAGIAN V: OBAT CACING & PENGESAHAN -->
+          <div id="sec-obat-ttd" class="bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80 space-y-4">
+            <div>
+              <h2 class="text-sm font-bold text-teal-800 uppercase tracking-wide border-b border-slate-200 pb-2 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-pills text-teal-600"></i> V. Pemberian Obat Cacing
+              </h2>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Laki – laki</label>
+                  <input type="number" min="0" data-field="obatCacingL" class="w-full px-3 py-2 text-sm text-center bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Perempuan</label>
+                  <input type="number" min="0" data-field="obatCacingP" class="w-full px-3 py-2 text-sm text-center bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="0" />
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-200 space-y-3">
+              <h3 class="text-sm font-bold text-teal-800 uppercase tracking-wide flex items-center gap-2">
+                <i class="fa-solid fa-signature text-teal-600"></i> Penutup & Pengesahan
+              </h3>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Bulan Laporan</label>
+                  <input type="text" list="bulan-options" data-field="bulanLaporan" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="Misal: Desember" />
+                  <datalist id="bulan-options">
+                    <option value="Januari"></option>
+                    <option value="Februari"></option>
+                    <option value="Maret"></option>
+                    <option value="April"></option>
+                    <option value="Mei"></option>
+                    <option value="Juni"></option>
+                    <option value="Juli"></option>
+                    <option value="Agustus"></option>
+                    <option value="September"></option>
+                    <option value="Oktober"></option>
+                    <option value="November"></option>
+                    <option value="Desember"></option>
+                  </datalist>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Tahun</label>
+                  <input type="text" data-field="tahunLaporan" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="2026" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Surat (Tolutu, ... 2026)</label>
+                <input type="text" data-field="tanggalSurat" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="Misal: 03 Desember" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Ketua Kader Posyandu</label>
+                  <input type="text" data-field="ketuaKader" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="MASTIN KULATI" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Bidan Desa</label>
+                  <input type="text" data-field="bidanDesa" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-hidden" placeholder="LILI LIPUTO" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Tombol Simpan Bawah Form (Memudahkan di HP) -->
+            <div class="pt-3 border-t border-slate-200 flex gap-2">
+              <button onclick="saveReportToCloud()" class="flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span>Simpan ke Arsip Online</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- VIEW 2: ARSIP LAPORAN TERSIMPAN (CLOUD FIRESTORE) -->
+      <div id="view-archive-wrapper" class="hidden flex-1 flex flex-col overflow-hidden bg-slate-50/50">
+        <!-- Pencarian & Header Arsip -->
+        <div class="p-4 bg-white border-b border-slate-200 space-y-3 shrink-0">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Arsip Laporan Online</h2>
+              <p class="text-xs text-slate-500">Tersinkronisasi otomatis untuk HP & Laptop</p>
+            </div>
+            <button onclick="promptNewReport()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Baru
+            </button>
+          </div>
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="archive-search-input" oninput="renderArchiveList()" placeholder="Cari bulan, tahun, atau nama posyandu..." class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:bg-white outline-hidden transition" />
+          </div>
+        </div>
+
+        <!-- Daftar Kartu Arsip -->
+        <div id="archive-list-container" class="p-4 overflow-y-auto space-y-3 flex-1">
+          <!-- Diisi secara dinamis oleh JS dari Firestore -->
+          <div class="text-center py-10 text-slate-400 text-xs">
+            <i class="fa-solid fa-spinner fa-spin text-xl mb-2 text-teal-600"></i>
+            <p>Memuat daftar laporan dari cloud...</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- PANEL KANAN: LIVE PREVIEW KERTAS F4 -->
+    <section id="panel-preview" class="print-container hidden lg:flex flex-1 flex-col items-center bg-slate-200/80 p-3 sm:p-6 lg:p-8 overflow-x-auto">
+      
+      <!-- Toolbar Kontrol Zoom Preview -->
+      <div class="no-print w-full max-w-[215mm] mb-3 sm:mb-4 flex flex-wrap items-center justify-between gap-2 bg-white/95 backdrop-blur-xs px-3.5 py-2 rounded-xl border border-slate-300/80 shadow-xs">
+        <div class="flex items-center gap-2 text-xs font-medium text-slate-600 flex-wrap">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Kertas <strong>F4 (215 × 330 mm)</strong> • Margin <strong>2,54 cm</strong></span>
+          <span id="page-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">2 Halaman</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="adjustAutoScale()" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition" title="Sesuaikan dengan lebar layar">
+            Pas Layar
+          </button>
+          <button onclick="changeZoom(-0.1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs" title="Perkecil">
+            <i class="fa-solid fa-minus"></i>
+          </button>
+          <span id="zoom-label" class="text-xs font-semibold text-slate-700 w-10 text-center">100%</span>
+          <button onclick="changeZoom(0.1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs" title="Perbesar">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Wrapper Skalabilitas Preview (Mendukung multi-lembar F4 otomatis) -->
+      <div id="preview-outer-box" class="w-full flex justify-center overflow-x-auto pb-8">
+        <div id="preview-scale-wrapper" class="origin-top transition-transform duration-200">
+          <!-- Container Lembar Kertas F4 Dinamis (Halaman 1 & Halaman 2) -->
+          <div id="f4-pages-container" class="flex flex-col gap-6"></div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- SCRIPT FIREBASE FIRESTORE & LOGIKA APLIKASI -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Konfigurasi Firebase dari environment
+    const firebaseConfig = {
+        apiKey: "AIzaSyDMhkNqXnTcPZykXymvVE9C0_x5cJLetJY",
+        authDomain: "posyandu-melati-25c6d.firebaseapp.com",
+        projectId: "posyandu-melati-25c6d",
+        storageBucket: "posyandu-melati-25c6d.firebasestorage.app",
+        messagingSenderId: "327739570385",
+        appId: "1:327739570385:web:b4dd9def9a827c582dedf0"
+      };
+
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let unsubscribeReports = null;
+
+    // State Aplikasi
+    let currentDocId = null; // null berarti draf baru; string berarti sedang mengedit dokumen Firestore
+    let savedReports = [];   // Array daftar laporan dari Firestore
+    let currentZoom = 1.0;
+    let pendingConfirmAction = null;
+
+    // Nilai default awal sesuai lampiran
+    const DEFAULT_DATA = {
+      namaPosyandu: 'MELATI DESA TOLUTU',
+      hariTanggal: '',
+      waktu: '',
+      tempat: 'Gedung Posyandu Desa Tolutu',
+      petugasKesehatan: '',
+      petugasKader: '',
+      petugasKpm: '',
+      balitaTotal: '',
+      balitaHadir: '',
+      bumilTotal: '',
+      bumilHadir: '',
+      busuiTotal: '',
+      busuiHadir: '',
+      rematriTotal: '',
+      rematriHadir: '',
+      lansiaTotal: '',
+      lansiaHadir: '',
+      balitaSwiping: '',
+      naikL: '',
+      naikP: '',
+      tetapL: '',
+      tetapP: '',
+      turunL: '',
+      turunP: '',
+      imun1: '',
+      imun2: '',
+      imun3: '',
+      imun4: '',
+      imun5: '',
+      imun6: '',
+      imun7: '',
+      imun8: '',
+      imun9: '',
+      imun10: '',
+      imun11: '',
+      imun12: '',
+      imun13: '',
+      imun14: '',
+      imun15: '',
+      imun16: '',
+      imun17: '',
+      obatCacingL: '',
+      obatCacingP: '',
+      bulanLaporan: '',
+      tahunLaporan: '2026',
+      tanggalSurat: '',
+      ketuaKader: 'MASTIN KULATI',
+      bidanDesa: 'LILI LIPUTO'
+    };
+
+    // Data contoh untuk pengujian cepat
+    const SAMPLE_DATA = {
+      namaPosyandu: 'MELATI DESA TOLUTU',
+      hariTanggal: 'Kamis, 03 Desember 2026',
+      waktu: '08.00 WITA - Selesai',
+      tempat: 'Gedung Posyandu Desa Tolutu',
+      petugasKesehatan: '2',
+      petugasKader: '5',
+      petugasKpm: '1',
+      balitaTotal: '48',
+      balitaHadir: '42',
+      bumilTotal: '9',
+      bumilHadir: '8',
+      busuiTotal: '14',
+      busuiHadir: '12',
+      rematriTotal: '22',
+      rematriHadir: '18',
+      lansiaTotal: '30',
+      lansiaHadir: '25',
+      balitaSwiping: '6',
+      naikL: '15',
+      naikP: '14',
+      tetapL: '5',
+      tetapP: '4',
+      turunL: '2',
+      turunP: '2',
+      imun1: '1',
+      imun2: '2',
+      imun3: '2',
+      imun4: '3',
+      imun5: '2',
+      imun6: '2',
+      imun7: '1',
+      imun8: '1',
+      imun9: '2',
+      imun10: '2',
+      imun11: '3',
+      imun12: '2',
+      imun13: '1',
+      imun14: '2',
+      imun15: '1',
+      imun16: '1',
+      imun17: '1',
+      obatCacingL: '12',
+      obatCacingP: '14',
+      bulanLaporan: 'Desember',
+      tahunLaporan: '2026',
+      tanggalSurat: '03 Desember',
+      ketuaKader: 'MASTIN KULATI',
+      bidanDesa: 'LILI LIPUTO'
+    };
+
+    let formData = { ...DEFAULT_DATA };
+
+    // =========================================================================
+    // PEMBANGUN BLOK KONTEN & PAGINASI OTOMATIS KERTAS F4 (215mm x 330mm)
+    // MARGIN: Top 2.54cm, Bottom 2.54cm, Left 2.54cm, Right 2.54cm, Gutter 0cm
+    // FONT: Times New Roman 12pt, Spasi Normal Lega (1.35)
+    // =========================================================================
+    function valOrDots(val, dots = '..........') {
+      const cleaned = val !== undefined && val !== null ? String(val).trim() : '';
+      return cleaned !== '' ? escapeHtml(cleaned) : dots;
+    }
+
+    function buildDocumentBlocks() {
+      const namaPos = escapeHtml(formData.namaPosyandu || 'MELATI DESA TOLUTU');
+      const hariTgl = escapeHtml(formData.hariTanggal || '');
+      const waktu = escapeHtml(formData.waktu || '');
+      const tempat = escapeHtml(formData.tempat || 'Gedung Posyandu Desa Tolutu');
+
+      const bulanLap = formData.bulanLaporan && formData.bulanLaporan.trim() !== ''
+        ? escapeHtml(formData.bulanLaporan.trim())
+        : '...................';
+      const tahunLap = escapeHtml(formData.tahunLaporan || '2026');
+      const tglSurat = formData.tanggalSurat && formData.tanggalSurat.trim() !== ''
+        ? escapeHtml(formData.tanggalSurat.trim())
+        : '.............................';
+      const ketuaKader = escapeHtml(formData.ketuaKader || 'MASTIN KULATI');
+      const bidanDesa = escapeHtml(formData.bidanDesa || 'LILI LIPUTO');
+
+      const imunList = [
+        'Hepatitis B',
+        'BCG',
+        'Polio 1',
+        'DPT 1',
+        'Polio 2',
+        'DPT 2',
+        'Polio 3',
+        'DPT 3',
+        'Polio 4',
+        'Polio sunti (IPV)',
+        'Campak – Rubella',
+        'DPT Lanjutan',
+        'Campak rubella lanjutan',
+        'PCV 1',
+        'PCV 2',
+        'Japanese Encephalitis',
+        'PCV 3'
+      ];
+
+      const renderImunRows = (startIdx, endIdx) =>
+        imunList
+          .slice(startIdx, endIdx)
+          .map((label, offset) => {
+            const num = startIdx + offset + 1;
+            const val = valOrDots(formData[`imun${num}`], '..........');
+            return `
+              <tr>
+                <td style="padding-left: 2mm;">${num}.</td>
+                <td>${label}</td>
+                <td>:</td>
+                <td style="text-align: center;">${val}</td>
+                <td>Orang</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+      const imunRowsPart1 = renderImunRows(0, 10);  // Nomor 1 - 10 (Di Halaman 1)
+      const imunRowsPart2 = renderImunRows(10, 17); // Nomor 11 - 17 (Di Halaman 2)
+
+      return [
+        // BLOK 1: KOP & IDENTITAS KEGIATAN
+        `
+        <div class="doc-block" data-block="kop-identitas">
+          <table class="doc-table" style="margin-bottom: 8pt;">
+            <tr>
+              <td style="text-align: center; font-weight: bold; font-size: 12pt; line-height: 1.3; padding: 0;">
+                LAPORAN HASIL KEGIATAN POSYANDU<br />
+                DESA TOLUTU KECAMATAN TOMINI<br />
+                KABUPATEN BOLAANG MONGONDOW SELATAN
+              </td>
+            </tr>
+          </table>
+
+          <table class="doc-table" style="margin-bottom: 5pt;">
+            <colgroup>
+              <col style="width: 6mm;" />
+              <col style="width: 44mm;" />
+              <col style="width: 3.5mm;" />
+              <col style="width: 110.7mm;" />
+            </colgroup>
+            <tr>
+              <td>a.</td>
+              <td>Nama posyandu</td>
+              <td>:</td>
+              <td style="font-weight: bold;">${namaPos}</td>
+            </tr>
+            <tr>
+              <td>b.</td>
+              <td>Hari / tanggal</td>
+              <td>:</td>
+              <td>${hariTgl}</td>
+            </tr>
+            <tr>
+              <td>c.</td>
+              <td>Waktu</td>
+              <td>:</td>
+              <td>${waktu}</td>
+            </tr>
+            <tr>
+              <td>d.</td>
+              <td>Tempat</td>
+              <td>:</td>
+              <td>${tempat}</td>
+            </tr>
+          </table>
+        </div>
+        `,
+
+        // BLOK 2: I. PETUGAS
+        `
+        <div class="doc-block" data-block="bagian-1">
+          <div class="doc-section-title">I . PETUGAS</div>
+          <table class="doc-table" style="margin-bottom: 3pt;">
+            <colgroup>
+              <col style="width: 8mm;" />
+              <col style="width: 66mm;" />
+              <col style="width: 3.5mm;" />
+              <col style="width: 14mm;" />
+              <col style="width: 72.7mm;" />
+            </colgroup>
+            <tr>
+              <td style="padding-left: 2mm;">1.</td>
+              <td>Petugas kesehatan yang hadir</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.petugasKesehatan)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td style="padding-left: 2mm;">2.</td>
+              <td>Petugas kader posyandu yang hadir</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.petugasKader)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td style="padding-left: 2mm;">3.</td>
+              <td>Petugas KPM yang hadir</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.petugasKpm)}</td>
+              <td>Orang</td>
+            </tr>
+          </table>
+        </div>
+        `,
+
+        // BLOK 3: II. PESERTA
+        `
+        <div class="doc-block" data-block="bagian-2">
+          <div class="doc-section-title">II. PESERTA</div>
+          <table class="doc-table" style="margin-bottom: 3pt;">
+            <colgroup>
+              <col style="width: 8mm;" />
+              <col style="width: 66mm;" />
+              <col style="width: 3.5mm;" />
+              <col style="width: 14mm;" />
+              <col style="width: 72.7mm;" />
+            </colgroup>
+            <tr>
+              <td style="padding-left: 2mm;">1.</td>
+              <td>Jumlah balita seluruhnya</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.balitaTotal)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td style="padding-left: 2mm;">2.</td>
+              <td>Jumlah balita yang hadir</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.balitaHadir)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td style="padding-left: 2mm;">3.</td>
+              <td>Jumlah ibu hamil seluruhnya</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.bumilTotal)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td style="padding-left: 2mm;">4.</td>
+              <td>Jumlah ibu hamil yang hadir</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.bumilHadir)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td style="padding-left: 2mm;">5.</td>
+              <td>Jumlah ibu menyusui seluruhnya</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.busuiTotal)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td style="padding-left: 2mm;">6.</td>
+              <td>Jumlah ibu menyusui yang hadir</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.busuiHadir)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td style="padding-left: 2mm;">7.</td>
+              <td>Jumlah remaja putri seluruhnya</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.rematriTotal)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td style="padding-left: 2mm;">8.</td>
+              <td>Jumlah remaja putri yang hadir</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.rematriHadir)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td style="padding-left: 2mm;">9.</td>
+              <td>Jumlah lansia seluruhnya</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.lansiaTotal)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td style="padding-left: 2mm;">10.</td>
+              <td>Jumlah lansia yang hadir</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.lansiaHadir)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td style="padding-left: 2mm;">11.</td>
+              <td>Jumlah Balita Swiping</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.balitaSwiping)}</td>
+              <td>Orang</td>
+            </tr>
+          </table>
+        </div>
+        `,
+
+        // BLOK 4: III. PENIMBANGAN BALITA
+        `
+        <div class="doc-block" data-block="bagian-3">
+          <div class="doc-section-title">III. PENIMBANGAN BALITA</div>
+          <table class="doc-table" style="margin-bottom: 3pt;">
+            <colgroup>
+              <col style="width: 8mm;" />
+              <col style="width: 24mm;" />
+              <col style="width: 42mm;" />
+              <col style="width: 3.5mm;" />
+              <col style="width: 14mm;" />
+              <col style="width: 72.7mm;" />
+            </colgroup>
+            <tr>
+              <td style="padding-left: 2mm;">1.</td>
+              <td>Naik :</td>
+              <td>Laki-laki</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.naikL)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td></td>
+              <td>Perempuan</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.naikP)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td style="padding-left: 2mm;">2.</td>
+              <td>Tetap :</td>
+              <td>Laki-laki</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.tetapL)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td></td>
+              <td>Perempuan</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.tetapP)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td style="padding-left: 2mm;">3.</td>
+              <td>Turun :</td>
+              <td>Laki-laki</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.turunL)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td></td>
+              <td>Perempuan</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.turunP)}</td>
+              <td>Orang</td>
+            </tr>
+          </table>
+        </div>
+        `,
+
+        // BLOK 5: IV . IMUNISASI (Nomor 1 - 10 di Halaman 1)
+        `
+        <div class="doc-block" data-block="bagian-4-part1">
+          <div class="doc-section-title">IV . IMUNISASI</div>
+          <table class="doc-table" style="margin-bottom: 2pt;">
+            <colgroup>
+              <col style="width: 8mm;" />
+              <col style="width: 54mm;" />
+              <col style="width: 3.5mm;" />
+              <col style="width: 14mm;" />
+              <col style="width: 84.7mm;" />
+            </colgroup>
+            ${imunRowsPart1}
+          </table>
+        </div>
+        `,
+
+        // BLOK 6: IV . IMUNISASI Lanjutan (Nomor 11 - 17 di Halaman 2)
+        `
+        <div class="doc-block" data-block="bagian-4-part2" style="page-break-before: always; break-before: page;">
+          <table class="doc-table" style="margin-bottom: 4pt;">
+            <colgroup>
+              <col style="width: 8mm;" />
+              <col style="width: 54mm;" />
+              <col style="width: 3.5mm;" />
+              <col style="width: 14mm;" />
+              <col style="width: 84.7mm;" />
+            </colgroup>
+            ${imunRowsPart2}
+          </table>
+        </div>
+        `,
+
+        // BLOK 7: V. PEMBERIAN OBAT CACING + PENUTUP + TANDA TANGAN
+        `
+        <div class="doc-block" data-block="bagian-5-penutup">
+          <div class="doc-section-title">V. PEMBERIAN OBAT CACING</div>
+          <table class="doc-table" style="margin-bottom: 10pt;">
+            <colgroup>
+              <col style="width: 8mm;" />
+              <col style="width: 42mm;" />
+              <col style="width: 3.5mm;" />
+              <col style="width: 14mm;" />
+              <col style="width: 96.7mm;" />
+            </colgroup>
+            <tr>
+              <td></td>
+              <td>Laki – laki</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.obatCacingL)}</td>
+              <td>Orang</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td>Perempuan</td>
+              <td>:</td>
+              <td style="text-align: center;">${valOrDots(formData.obatCacingP)}</td>
+              <td>Orang</td>
+            </tr>
+          </table>
+
+          <table class="doc-table" style="margin-top: 6pt; margin-bottom: 16pt;">
+            <tr>
+              <td style="text-align: justify; line-height: 1.35;">
+                Demikian laporan kegiatan posyandu bulan ${bulanLap} tahun ${tahunLap} kami sampaikan dipergunakan sebagaimana mestinya.
+              </td>
+            </tr>
+          </table>
+
+          <table class="doc-table" style="margin-top: 6pt;">
+            <colgroup>
+              <col style="width: 82.1mm;" />
+              <col style="width: 82.1mm;" />
+            </colgroup>
+            <tr>
+              <td></td>
+              <td style="text-align: center;">
+                Tolutu, ${tglSurat} ${tahunLap}
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align: center;">
+                Ketua Kader Posyandu
+              </td>
+              <td style="text-align: center;">
+                Bidan Desa
+              </td>
+            </tr>
+            <tr>
+              <td style="height: 50pt;"></td>
+              <td style="height: 50pt;"></td>
+            </tr>
+            <tr>
+              <td style="text-align: center; font-weight: bold;">
+                ${ketuaKader}
+              </td>
+              <td style="text-align: center; font-weight: bold;">
+                ${bidanDesa}
+              </td>
+            </tr>
+          </table>
+        </div>
+        `
+      ];
+    }
+
+    function renderPreview() {
+      const container = document.getElementById('f4-pages-container');
+      if (!container) return;
+
+      const blocks = buildDocumentBlocks();
+
+      // Pisahkan menjadi 2 halaman F4 sesuai susunan gambar:
+      // Halaman 1: Kop, Identitas, I. Petugas, II. Peserta, III. Penimbangan Balita, IV. Imunisasi (1 - 10)
+      // Halaman 2: IV. Imunisasi (11 - 17), V. Pemberian Obat Cacing, Penutup & Tanda Tangan
+      const pages = [
+        blocks.slice(0, 5),
+        blocks.slice(5)
+      ];
+
+      // Render lembaran kertas F4 ke DOM
+      const totalPages = pages.length;
+      container.innerHTML = pages
+        .map((pageBlocks, idx) => {
+          const pageNum = idx + 1;
+          return `
+            <div class="f4-page-unit">
+              <div class="no-print page-indicator-pill">
+                <span class="font-semibold text-slate-600"><i class="fa-regular fa-file-lines mr-1 text-teal-600"></i> Halaman ${pageNum} dari ${totalPages}</span>
+                <span>Ukuran F4 (215 × 330 mm) • Margin 2,54 cm</span>
+              </div>
+              <div class="f4-sheet" data-page="${pageNum}">
+                ${pageBlocks.join('')}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      const badge = document.getElementById('page-count-badge');
+      if (badge) {
+        badge.textContent = `${totalPages} Halaman`;
+      }
+
+      applyZoom();
+    }
+
+    // =========================================================================
+    // INISIALISASI FIREBASE & AUTENTIKASI
+    // =========================================================================
+    async function initFirebase() {
+      if (!firebaseConfig) {
+        updateCloudStatus('error', 'Mode Offline');
+        return;
+      }
+
+      try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Autentikasi terlebih dahulu sebelum mengakses Firestore
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (user) {
+            updateCloudStatus('online', 'Tersimpan Online');
+            subscribeToReports();
+          } else {
+            updateCloudStatus('offline', 'Terputus');
+          }
+        });
+      } catch (error) {
+        console.error('Gagal menginisialisasi Firebase:', error);
+        updateCloudStatus('error', 'Gagal Koneksi');
+      }
+    }
+
+    // Listener Real-Time Daftar Laporan dari Firestore
+    function subscribeToReports() {
+      if (!db || !currentUser) return;
+
+      if (unsubscribeReports) {
+        unsubscribeReports();
+      }
+
+      // RULE 1: Gunakan path strict /artifacts/{appId}/public/data/laporan_posyandu
+      // agar dapat diakses lintas perangkat (HP & Laptop) oleh kader/bidan desa
+      const reportsCol = collection(db, 'artifacts', appId, 'public', 'data', 'laporan_posyandu');
+
+      // RULE 2: Query sederhana tanpa orderBy/where majemuk, urutkan di memori JS
+      unsubscribeReports = onSnapshot(
+        reportsCol,
+        (snapshot) => {
+          const items = [];
+          snapshot.forEach((docSnap) => {
+            items.push({
+              id: docSnap.id,
+              ...docSnap.data()
+            });
+          });
+
+          // Urutkan berdasarkan waktu diperbarui terbaru di memori JS
+          items.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          savedReports = items;
+
+          updateArchiveBadges();
+          renderArchiveList();
+        },
+        (error) => {
+          console.error('Error membaca arsip Firestore:', error);
+          showToast('Gagal memuat daftar arsip online.', 'error');
+        }
+      );
+    }
+
+    // Simpan atau Perbarui Laporan ke Firestore
+    window.saveReportToCloud = async function () {
+      if (!db || !currentUser) {
+        showToast('Koneksi cloud belum siap. Periksa jaringan internet Anda.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-save-cloud');
+      const btnText = document.getElementById('btn-save-text');
+      const originalText = btnText.textContent;
+
+      try {
+        btn.disabled = true;
+        btnText.textContent = 'Menyimpan...';
+        updateCloudStatus('saving', 'Menyimpan...');
+
+        const payload = {
+          ...formData,
+          updatedAt: Date.now(),
+          updatedBy: currentUser.uid
+        };
+
+        if (currentDocId) {
+          // Perbarui dokumen yang sedang diedit
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'laporan_posyandu', currentDocId);
+          await updateDoc(docRef, payload);
+          showToast('Perubahan laporan berhasil diperbarui di cloud!', 'success');
+        } else {
+          // Buat dokumen laporan baru
+          payload.createdAt = Date.now();
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'laporan_posyandu');
+          const newDocRef = await addDoc(colRef, payload);
+          currentDocId = newDocRef.id;
+          showToast('Laporan baru berhasil disimpan ke arsip online!', 'success');
+        }
+
+        updateActiveDocBanner();
+        updateCloudStatus('online', 'Tersimpan Online');
+      } catch (error) {
+        console.error('Gagal menyimpan laporan:', error);
+        updateCloudStatus('error', 'Gagal Simpan');
+        showToast('Terjadi kesalahan saat menyimpan ke cloud.', 'error');
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = currentDocId ? 'Simpan Perubahan' : 'Simpan Laporan';
+      }
+    };
+
+    // Muat Laporan dari Arsip untuk Diedit
+    window.loadReportForEdit = function (reportId) {
+      const target = savedReports.find((r) => r.id === reportId);
+      if (!target) return;
+
+      currentDocId = target.id;
+      const { id, createdAt, updatedAt, updatedBy, ...cleanFields } = target;
+      formData = { ...DEFAULT_DATA, ...cleanFields };
+
+      syncInputsFromState();
+      renderPreview();
+      updateActiveDocBanner();
+      renderArchiveList();
+
+      // Pindah otomatis ke tampilan Input Data di mobile maupun desktop
+      switchMobileView('input');
+      switchDesktopLeftTab('input');
+
+      const labelBulan = formData.bulanLaporan ? `${formData.bulanLaporan} ${formData.tahunLaporan}` : 'Tersimpan';
+      showToast(`Membuka laporan (${labelBulan}) untuk diedit.`, 'info');
+    };
+
+    // Duplikat Laporan (Membuat draf baru dari data bulan lalu)
+    window.duplicateReport = function (reportId) {
+      const target = savedReports.find((r) => r.id === reportId);
+      if (!target) return;
+
+      currentDocId = null; // Set null agar disimpan sebagai laporan baru
+      const { id, createdAt, updatedAt, updatedBy, ...cleanFields } = target;
+      formData = { ...DEFAULT_DATA, ...cleanFields };
+
+      syncInputsFromState();
+      renderPreview();
+      updateActiveDocBanner();
+      renderArchiveList();
+
+      switchMobileView('input');
+      switchDesktopLeftTab('input');
+
+      showToast('Data laporan berhasil diduplikasi sebagai draf baru. Silakan ubah bulan/tanggal dan simpan.', 'success');
+    };
+
+    // Konfirmasi Hapus Laporan dari Firestore
+    window.promptDeleteReport = function (reportId) {
+      const target = savedReports.find((r) => r.id === reportId);
+      if (!target) return;
+
+      const nama = target.bulanLaporan ? `Bulan ${target.bulanLaporan} ${target.tahunLaporan || ''}` : (target.hariTanggal || 'Laporan Tanpa Judul');
+      openConfirmModal(
+        'Hapus Laporan dari Arsip?',
+        `Laporan "${nama}" akan dihapus secara permanen dari penyimpanan online dan tidak dapat dikembalikan.`,
+        'Ya, Hapus',
+        async () => {
+          try {
+            if (!db || !currentUser) return;
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'laporan_posyandu', reportId);
+            await deleteDoc(docRef);
+
+            if (currentDocId === reportId) {
+              currentDocId = null;
+              updateActiveDocBanner();
+            }
+            showToast('Laporan berhasil dihapus dari arsip online.', 'info');
+          } catch (error) {
+            console.error('Gagal menghapus laporan:', error);
+            showToast('Gagal menghapus laporan.', 'error');
+          }
+        }
+      );
+    };
+
+    // Buat Laporan Baru (Kosongkan Form)
+    window.promptNewReport = function () {
+      openConfirmModal(
+        'Buat Laporan Baru?',
+        'Formulir akan dikosongkan ke pengaturan awal untuk membuat laporan kegiatan baru. Pastikan laporan sebelumnya sudah Anda simpan.',
+        'Ya, Buat Baru',
+        () => {
+          currentDocId = null;
+          formData = { ...DEFAULT_DATA };
+          syncInputsFromState();
+          renderPreview();
+          updateActiveDocBanner();
+          renderArchiveList();
+          switchMobileView('input');
+          switchDesktopLeftTab('input');
+          showToast('Formulir siap untuk laporan baru.', 'info');
+        }
+      );
+    };
+
+    // =========================================================================
+    // UI & RENDERING PRATINJAU / ARSIP
+    // =========================================================================
+    function updateCloudStatus(state, text) {
+      const badge = document.getElementById('cloud-status-badge');
+      const dot = document.getElementById('cloud-status-dot');
+      const label = document.getElementById('cloud-status-text');
+
+      label.textContent = text;
+      if (state === 'online') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+      } else if (state === 'saving') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-sky-50 text-sky-700 border border-sky-200';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-500 animate-ping';
+      } else if (state === 'error') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse';
+      }
+    }
+
+    function updateActiveDocBanner() {
+      const banner = document.getElementById('active-doc-banner');
+      const icon = document.getElementById('active-doc-icon');
+      const label = document.getElementById('active-doc-label');
+      const btnSaveText = document.getElementById('btn-save-text');
+
+      if (currentDocId) {
+        const bulanText = formData.bulanLaporan ? `Bulan ${formData.bulanLaporan} ${formData.tahunLaporan || ''}` : 'Tersimpan';
+        banner.className = 'px-4 py-2 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2 text-xs';
+        icon.className = 'fa-solid fa-pen-to-square text-amber-600 shrink-0';
+        label.className = 'font-semibold text-amber-900 truncate';
+        label.textContent = `Mengedit Arsip: ${bulanText}`;
+        btnSaveText.textContent = 'Simpan Perubahan';
+      } else {
+        banner.className = 'px-4 py-2 bg-teal-50/90 border-b border-teal-100 flex items-center justify-between gap-2 text-xs';
+        icon.className = 'fa-solid fa-file-pen text-teal-600 shrink-0';
+        label.className = 'font-semibold text-teal-900 truncate';
+        label.textContent = 'Draf Laporan Baru (Belum Disimpan)';
+        btnSaveText.textContent = 'Simpan Laporan';
+      }
+    }
+
+    function updateArchiveBadges() {
+      const count = savedReports.length;
+      const deskBadge = document.getElementById('desk-archive-count');
+      const mobBadge = document.getElementById('mob-archive-badge');
+
+      if (deskBadge) deskBadge.textContent = count;
+      if (mobBadge) {
+        mobBadge.textContent = count;
+        if (count > 0) {
+          mobBadge.classList.remove('hidden');
+        } else {
+          mobBadge.classList.add('hidden');
+        }
+      }
+    }
+
+    window.renderArchiveList = function () {
+      const container = document.getElementById('archive-list-container');
+      const queryText = (document.getElementById('archive-search-input')?.value || '').toLowerCase().trim();
+
+      const filtered = savedReports.filter((item) => {
+        if (!queryText) return true;
+        const searchable = `${item.bulanLaporan || ''} ${item.tahunLaporan || ''} ${item.namaPosyandu || ''} ${item.hariTanggal || ''}`.toLowerCase();
+        return searchable.includes(queryText);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4 bg-white rounded-2xl border border-dashed border-slate-300">
+            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <i class="fa-solid fa-folder-open text-xl"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-800 mb-1">Belum Ada Laporan Tersimpan</h3>
+            <p class="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">
+              ${queryText ? 'Tidak ditemukan laporan yang cocok dengan pencarian Anda.' : 'Isi formulir kegiatan posyandu lalu tekan tombol "Simpan Laporan" agar tersimpan online.'}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((item) => {
+          const isEditing = item.id === currentDocId;
+          const judulBulan = item.bulanLaporan
+            ? `Laporan Bulan ${escapeHtml(item.bulanLaporan)} ${escapeHtml(item.tahunLaporan || '2026')}`
+            : `Laporan Kegiatan (${escapeHtml(item.hariTanggal || 'Tanpa Tanggal')})`;
+          const tanggalKegiatan = item.hariTanggal ? escapeHtml(item.hariTanggal) : 'Tanggal kegiatan belum diisi';
+          const namaPos = escapeHtml(item.namaPosyandu || 'MELATI DESA TOLUTU');
+          const waktuUpdate = formatTimestamp(item.updatedAt);
+
+          return `
+            <div class="bg-white p-3.5 rounded-2xl border ${isEditing ? 'border-amber-400 ring-2 ring-amber-100' : 'border-slate-200 hover:border-teal-300'} shadow-2xs transition">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h4 class="text-sm font-bold text-slate-900">${judulBulan}</h4>
+                    ${isEditing ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Sedang Diedit</span>' : ''}
+                  </div>
+                  <p class="text-xs font-medium text-teal-700 mt-0.5">${namaPos}</p>
+                </div>
+              </div>
+
+              <div class="text-[11px] text-slate-500 space-y-1 mb-3">
+                <div class="flex items-center gap-1.5">
+                  <i class="fa-regular fa-calendar text-slate-400 w-3.5"></i>
+                  <span>${tanggalKegiatan}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <i class="fa-regular fa-clock text-slate-400 w-3.5"></i>
+                  <span>Diperbarui: ${waktuUpdate}</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-2.5 border-t border-slate-100">
+                <button onclick="loadReportForEdit('${item.id}')" class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-pen-to-square"></i> Edit / Buka
+                </button>
+                <button onclick="duplicateReport('${item.id}')" class="py-1.5 px-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center justify-center gap-1" title="Salin data ini untuk bulan berikutnya">
+                  <i class="fa-regular fa-copy"></i> Duplikat
+                </button>
+                <button onclick="promptDeleteReport('${item.id}')" class="py-1.5 px-2.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 transition flex items-center justify-center" title="Hapus laporan">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    };
+
+    function formatTimestamp(ts) {
+      if (!ts) return '-';
+      try {
+        const d = new Date(ts);
+        return d.toLocaleDateString('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch (e) {
+        return '-';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // NAVIGASI TAB MOBILE & DESKTOP
+    // =========================================================================
+    window.switchMobileView = function (viewName) {
+      const panelLeft = document.getElementById('panel-left');
+      const panelPreview = document.getElementById('panel-preview');
+      const viewInput = document.getElementById('view-input-wrapper');
+      const viewArchive = document.getElementById('view-archive-wrapper');
+
+      const tabInput = document.getElementById('mob-tab-input');
+      const tabPreview = document.getElementById('mob-tab-preview');
+      const tabArchive = document.getElementById('mob-tab-archive');
+
+      const activeBtnClass = 'flex-1 py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-teal-700 bg-teal-50 font-semibold transition';
+      const inactiveBtnClass = 'flex-1 py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-slate-800 font-medium transition';
+
+      if (viewName === 'input') {
+        panelLeft.classList.remove('hidden');
+        panelPreview.classList.add('hidden');
+        panelPreview.classList.remove('flex');
+        viewInput.classList.remove('hidden');
+        viewArchive.classList.add('hidden');
+
+        tabInput.className = activeBtnClass;
+        tabPreview.className = inactiveBtnClass;
+        tabArchive.className = inactiveBtnClass;
+      } else if (viewName === 'preview') {
+        panelLeft.classList.add('hidden');
+        panelPreview.classList.remove('hidden');
+        panelPreview.classList.add('flex');
+
+        tabInput.className = inactiveBtnClass;
+        tabPreview.className = activeBtnClass;
+        tabArchive.className = inactiveBtnClass;
+
+        adjustAutoScale();
+      } else if (viewName === 'archive') {
+        panelLeft.classList.remove('hidden');
+        panelPreview.classList.add('hidden');
+        panelPreview.classList.remove('flex');
+        viewInput.classList.add('hidden');
+        viewArchive.classList.remove('hidden');
+
+        tabInput.className = inactiveBtnClass;
+        tabPreview.className = inactiveBtnClass;
+        tabArchive.className = activeBtnClass;
+      }
+    };
+
+    window.switchDesktopLeftTab = function (tabName) {
+      const viewInput = document.getElementById('view-input-wrapper');
+      const viewArchive = document.getElementById('view-archive-wrapper');
+      const btnInput = document.getElementById('desk-tab-input');
+      const btnArchive = document.getElementById('desk-tab-archive');
+
+      if (tabName === 'input') {
+        viewInput.classList.remove('hidden');
+        viewArchive.classList.add('hidden');
+        btnInput.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-teal-600 text-white shadow-xs transition flex items-center justify-center gap-2';
+        btnArchive.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition flex items-center justify-center gap-2';
+      } else {
+        viewInput.classList.add('hidden');
+        viewArchive.classList.remove('hidden');
+        btnArchive.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-teal-600 text-white shadow-xs transition flex items-center justify-center gap-2';
+        btnInput.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition flex items-center justify-center gap-2';
+      }
+    };
+
+    // =========================================================================
+    // SINKRONISASI FORM & LIVE PREVIEW F4
+    // =========================================================================
+    function syncInputsFromState() {
+      document.querySelectorAll('[data-field]').forEach((el) => {
+        const key = el.getAttribute('data-field');
+        if (formData[key] !== undefined) {
+          el.value = formData[key];
+        }
+      });
+    }
+
+    function bindInputs() {
+      document.querySelectorAll('[data-field]').forEach((el) => {
+        const eventType = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(eventType, (e) => {
+          const key = e.target.getAttribute('data-field');
+          formData[key] = e.target.value;
+          renderPreview();
+          if (key === 'bulanLaporan' || key === 'tahunLaporan') {
+            updateActiveDocBanner();
+          }
+        });
+      });
+    }
+
+    window.fillSampleData = function () {
+      formData = { ...SAMPLE_DATA };
+      syncInputsFromState();
+      renderPreview();
+      updateActiveDocBanner();
+      showToast('Contoh data simulasi berhasil diisikan!', 'success');
+    };
+
+    window.scrollToSection = function (sectionId) {
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    // =========================================================================
+    // KONTROL ZOOM & AUTO-SCALE PRATINJAU F4
+    // =========================================================================
+    window.changeZoom = function (delta) {
+      currentZoom = Math.min(1.3, Math.max(0.35, +(currentZoom + delta).toFixed(2)));
+      applyZoom();
+    };
+
+    window.adjustAutoScale = function () {
+      const container = document.getElementById('panel-preview');
+      const availableWidth = (container ? container.clientWidth : window.innerWidth) - 24;
+      const f4WidthPx = 813; // ~215mm pada 96dpi
+      if (availableWidth < f4WidthPx) {
+        currentZoom = Math.max(0.38, +(availableWidth / f4WidthPx).toFixed(2));
+      } else {
+        currentZoom = 1.0;
+      }
+      applyZoom();
+    };
+
+    function applyZoom() {
+      const wrapper = document.getElementById('preview-scale-wrapper');
+      const container = document.getElementById('f4-pages-container');
+      const label = document.getElementById('zoom-label');
+      if (wrapper && container) {
+        wrapper.style.transform = `scale(${currentZoom})`;
+        const naturalHeight = container.offsetHeight || 1260;
+        const scaledDiff = naturalHeight * (1 - currentZoom);
+        wrapper.style.marginBottom = currentZoom < 1 ? `-${Math.round(scaledDiff)}px` : '0px';
+      }
+      if (label) {
+        label.textContent = `${Math.round(currentZoom * 100)}%`;
+      }
+    }
+
+    // =========================================================================
+    // EKSPOR MICROSOFT WORD (.doc) UKURAN KERTAS F4 (21.5cm x 33.0cm)
+    // MARGIN: Top 2.54cm, Bottom 2.54cm, Left 2.54cm, Right 2.54cm, Gutter 0cm
+    // FONT: Times New Roman 12pt (Mendukung 2 halaman otomatis tanpa memotong blok)
+    // =========================================================================
+    function getExportBaseFileName() {
+      const rawBulan = (formData.bulanLaporan || '').trim();
+      const safeBulan = rawBulan.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim();
+      return safeBulan ? `Laporan Kegiatan Posyandu ${safeBulan}` : 'Laporan Kegiatan Posyandu';
+    }
+
+    window.exportToWord = function () {
+      try {
+        const blocksHtml = buildDocumentBlocks().join('\n');
+        const fileName = `${getExportBaseFileName()}.doc`;
+
+        const wordStyles = [
+          '@page WordSection1 {',
+          '  size: 21.5cm 33.0cm;',
+          '  mso-page-orientation: portrait;',
+          '  margin: 2.54cm 2.54cm 2.54cm 2.54cm;',
+          '  mso-header-margin: 1.27cm;',
+          '  mso-footer-margin: 1.27cm;',
+          '  mso-gutter-margin: 0cm;',
+          '  mso-paper-source: 0;',
+          '}',
+          'div.WordSection1 { page: WordSection1; }',
+          'body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.35; color: #000000; margin: 0; padding: 0; }',
+          'p, div { margin: 0; padding: 0; line-height: 1.35; }',
+          'div.doc-block { page-break-inside: avoid; break-inside: avoid; }',
+          'div.doc-section-title { font-family: "Times New Roman", Times, serif; font-size: 12pt; font-weight: bold; margin-top: 7pt; margin-bottom: 2pt; mso-margin-top-alt: 7pt; mso-margin-bottom-alt: 2pt; line-height: 1.25; page-break-after: avoid; }',
+          'table.doc-table { width: 16.42cm; border-collapse: collapse; table-layout: fixed; font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.25; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }',
+          'table.doc-table td { padding: 1.2pt 0pt; vertical-align: top; font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.25; }'
+        ].join('\n');
+
+        const wordHtml = [
+          '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">',
+          '<head>',
+          '<meta charset="utf-8">',
+          '<title>Laporan Hasil Kegiatan Posyandu</title>',
+          '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->',
+          '<style>',
+          wordStyles,
+          '</style>',
+          '</head>',
+          '<body>',
+          '<div class="WordSection1">',
+          blocksHtml,
+          '</div>',
+          '</body>',
+          '</html>'
+        ].join('\n');
+
+        const blob = new Blob(['\ufeff', wordHtml], {
+          type: 'application/msword;charset=utf-8'
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showToast(`Berhasil mengunduh file Word F4 (Margin 2,54cm, Font 12pt): ${fileName}`, 'success');
+      } catch (err) {
+        console.error('Error ekspor Word:', err);
+        showToast('Terjadi kesalahan saat mengekspor ke Word.', 'error');
+      }
+    };
+
+    // =========================================================================
+    // EKSPOR PDF MULTI-HALAMAN F4 (215mm x 330mm) MENGGUNAKAN KLON SKALA 1:1
+    // MARGIN: 25.4mm (2.54cm) & FONT: 12pt
+    // =========================================================================
+    window.exportToPDF = async function () {
+      const btn = document.getElementById('btn-export-pdf');
+      const originalHtml = btn.innerHTML;
+      const sheetElements = document.querySelectorAll('#f4-pages-container .f4-sheet');
+      let offscreenHost = null;
+
+      if (!sheetElements || sheetElements.length === 0) {
+        showToast('Tidak ada halaman pratinjau untuk diekspor.', 'error');
+        return;
+      }
+
+      try {
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Memproses PDF...</span>`;
+
+        offscreenHost = document.createElement('div');
+        offscreenHost.style.position = 'fixed';
+        offscreenHost.style.left = '-10000px';
+        offscreenHost.style.top = '0';
+        offscreenHost.style.width = '215mm';
+        offscreenHost.style.background = '#ffffff';
+        offscreenHost.style.zIndex = '-1';
+        document.body.appendChild(offscreenHost);
+
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: 'portrait',
+          unit: 'mm',
+          format: [215, 330],
+          compress: true
+        });
+
+        for (let i = 0; i < sheetElements.length; i++) {
+          offscreenHost.innerHTML = '';
+          const clone = sheetElements[i].cloneNode(true);
+          clone.style.transform = 'none';
+          clone.style.margin = '0';
+          clone.style.boxShadow = 'none';
+          clone.style.width = '215mm';
+          clone.style.height = '330mm';
+          clone.style.minHeight = '330mm';
+          clone.style.maxHeight = '330mm';
+          clone.style.padding = '25.4mm 25.4mm 25.4mm 25.4mm';
+          clone.style.background = '#ffffff';
+
+          offscreenHost.appendChild(clone);
+          await new Promise((resolve) => setTimeout(resolve, 90));
+
+          const canvas = await window.html2canvas(clone, {
+            scale: 2.5,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            logging: false,
+            width: clone.offsetWidth,
+            height: clone.offsetHeight,
+            windowWidth: clone.offsetWidth,
+            windowHeight: clone.offsetHeight
+          });
+
+          const imgData = canvas.toDataURL('image/jpeg', 0.98);
+          if (i > 0) {
+            pdf.addPage([215, 330], 'portrait');
+          }
+          pdf.addImage(imgData, 'JPEG', 0, 0, 215, 330, undefined, 'FAST');
+        }
+
+        const fileName = `${getExportBaseFileName()}.pdf`;
+
+        pdf.save(fileName);
+        showToast(`Berhasil mengunduh PDF F4 (${sheetElements.length} halaman, margin 2,54cm): ${fileName}`, 'success');
+      } catch (err) {
+        console.error('Error ekspor PDF:', err);
+        showToast('Gagal membuat PDF. Silakan coba lagi atau gunakan Cetak (F4).', 'error');
+      } finally {
+        if (offscreenHost && offscreenHost.parentNode) {
+          offscreenHost.parentNode.removeChild(offscreenHost);
+        }
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    };
+
+    // =========================================================================
+    // CETAK LANGSUNG (PRINT) UKURAN KERTAS F4
+    // =========================================================================
+    window.printDocument = function () {
+      const wrapper = document.getElementById('preview-scale-wrapper');
+      const prevTransform = wrapper ? wrapper.style.transform : '';
+      const prevMarginBottom = wrapper ? wrapper.style.marginBottom : '';
+
+      if (wrapper) {
+        wrapper.style.transform = 'none';
+        wrapper.style.marginBottom = '0px';
+      }
+
+      window.print();
+
+      setTimeout(() => {
+        if (wrapper) {
+          wrapper.style.transform = prevTransform;
+          wrapper.style.marginBottom = prevMarginBottom;
+        }
+      }, 300);
+    };
+
+    // =========================================================================
+    // MODAL KONFIRMASI & NOTIFIKASI TOAST
+    // =========================================================================
+    function openConfirmModal(title, desc, btnLabel, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      const actionBtn = document.getElementById('confirm-action-btn');
+      actionBtn.textContent = btnLabel;
+      pendingConfirmAction = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    window.closeConfirmModal = function () {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      pendingConfirmAction = null;
+    };
+
+    document.getElementById('confirm-action-btn').addEventListener('click', async () => {
+      if (typeof pendingConfirmAction === 'function') {
+        await pendingConfirmAction();
+      }
+      closeConfirmModal();
+    });
+
+    let toastTimeout;
+    function showToast(message, type = 'success') {
+      const box = document.getElementById('toast-box');
+      const msgEl = document.getElementById('toast-msg');
+      const iconEl = document.getElementById('toast-icon');
+
+      msgEl.textContent = message;
+      if (type === 'error') {
+        iconEl.className = 'fa-solid fa-circle-xmark text-rose-400 text-base shrink-0';
+      } else if (type === 'info') {
+        iconEl.className = 'fa-solid fa-circle-info text-sky-400 text-base shrink-0';
+      } else {
+        iconEl.className = 'fa-solid fa-circle-check text-teal-400 text-base shrink-0';
+      }
+
+      box.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        box.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => box.classList.add('hidden'), 300);
+      }, 3400);
+    }
+
+    // =========================================================================
+    // JALANKAN SAAT HALAMAN DIMUAT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      syncInputsFromState();
+      bindInputs();
+      renderPreview();
+      updateActiveDocBanner();
+      initFirebase();
+    });
+
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('panel-preview').classList.contains('hidden')) {
+        adjustAutoScale();
+      }
+    });
+  </script>
+</body>
+</html>
