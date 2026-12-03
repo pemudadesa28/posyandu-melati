@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Laporan Hasil Kegiatan Posyandu - Desa Tolutu</title>
+  <!-- Pengaturan PWA agar Bisa Diinstal ke Layar Utama HP (Android & iPhone) -->
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Posyandu Tolutu" />
+  <link id="pwa-manifest-link" rel="manifest" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" />
+  <link id="favicon-link" rel="icon" type="image/png" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Font Awesome untuk Ikon -->
@@ -1337,27 +1346,30 @@
     }
 
     // =========================================================================
-    // INISIALISASI FIREBASE & FIRESTORE
+    // INISIALISASI FIREBASE & AUTENTIKASI
     // =========================================================================
     async function initFirebase() {
+      if (!firebaseConfig) {
+        updateCloudStatus('error', 'Mode Offline');
+        return;
+      }
+
       try {
         app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
 
-        // Coba sign-in anonim, dan tetap lanjut sambungkan Firestore meskipun tanpa token auth
-        try {
-          await signInAnonymously(auth);
-        } catch (authErr) {
-          console.warn('Info auth anonim:', authErr.code || authErr.message);
-        }
+        await signInAnonymously(auth);
 
         onAuthStateChanged(auth, (user) => {
           currentUser = user;
+          if (user) {
+            updateCloudStatus('online', 'Tersimpan Online');
+            subscribeToReports();
+          } else {
+            updateCloudStatus('offline', 'Terputus');
+          }
         });
-
-        // Langsung hubungkan ke Firestore Database
-        subscribeToReports();
       } catch (error) {
         console.error('Gagal menginisialisasi Firebase:', error);
         updateCloudStatus('error', 'Gagal Koneksi');
@@ -1366,7 +1378,7 @@
 
     // Listener Real-Time Daftar Laporan dari Firestore
     function subscribeToReports() {
-      if (!db) return;
+      if (!db || !currentUser) return;
 
       if (unsubscribeReports) {
         unsubscribeReports();
@@ -1377,7 +1389,6 @@
       unsubscribeReports = onSnapshot(
         reportsCol,
         (snapshot) => {
-          updateCloudStatus('online', 'Tersimpan Online');
           const items = [];
           snapshot.forEach((docSnap) => {
             items.push({
@@ -1394,7 +1405,6 @@
         },
         (error) => {
           console.error('Error membaca arsip Firestore:', error);
-          updateCloudStatus('error', 'Gagal Koneksi');
           showToast('Gagal memuat daftar arsip online.', 'error');
         }
       );
@@ -1402,8 +1412,8 @@
 
     // Simpan atau Perbarui Laporan ke Firestore
     window.saveReportToCloud = async function () {
-      if (!db) {
-        showToast('Koneksi database belum siap. Periksa jaringan internet Anda.', 'error');
+      if (!db || !currentUser) {
+        showToast('Koneksi cloud belum siap. Periksa jaringan internet Anda.', 'error');
         return;
       }
 
@@ -1418,7 +1428,7 @@
         const payload = {
           ...formData,
           updatedAt: Date.now(),
-          updatedBy: currentUser ? currentUser.uid : 'kader-posyandu'
+          updatedBy: currentUser.uid
         };
 
         if (currentDocId) {
@@ -1498,7 +1508,7 @@
         'Ya, Hapus',
         async () => {
           try {
-            if (!db) return;
+            if (!db || !currentUser) return;
             const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'laporan_posyandu', reportId);
             await deleteDoc(docRef);
 
@@ -2075,9 +2085,82 @@
     }
 
     // =========================================================================
+    // INISIALISASI PWA (IKON & MANIFEST UNTUK INSTALASI KE LAYAR UTAMA HP)
+    // =========================================================================
+    function setupPWA() {
+      try {
+        // Buat ikon aplikasi beresolusi tinggi (512x512) secara dinamis via Canvas
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        // Latar belakang gradien hijau-teal membulat
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, '#0d9488');
+        grad.addColorStop(1, '#059669');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(0, 0, 512, 512, 110);
+        ctx.fill();
+
+        // Bentuk kertas laporan putih di tengah
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(136, 96, 240, 320, 28);
+        ctx.fill();
+
+        // Tanda tambah (+) medis warna teal di tengah kertas
+        ctx.fillStyle = '#0d9488';
+        ctx.fillRect(236, 175, 40, 120);
+        ctx.fillRect(196, 215, 120, 40);
+
+        // Garis teks laporan di bawah tanda tambah
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(176, 325, 160, 14);
+        ctx.fillRect(176, 353, 115, 14);
+
+        const iconDataUrl = canvas.toDataURL('image/png');
+
+        // Pasang ikon ke Apple Touch Icon & Favicon
+        const appleIcon = document.getElementById('apple-touch-icon-link');
+        const favIcon = document.getElementById('favicon-link');
+        if (appleIcon) appleIcon.href = iconDataUrl;
+        if (favIcon) favIcon.href = iconDataUrl;
+
+        // Buat Web App Manifest dinamis
+        const manifest = {
+          name: 'Laporan Posyandu Desa Tolutu',
+          short_name: 'Posyandu Tolutu',
+          description: 'Aplikasi Laporan Hasil Kegiatan Posyandu Desa Tolutu',
+          start_url: window.location.origin + window.location.pathname,
+          display: 'standalone',
+          background_color: '#f1f5f9',
+          theme_color: '#0d9488',
+          icons: [
+            {
+              src: iconDataUrl,
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.href = manifestUrl;
+      } catch (e) {
+        console.warn('PWA setup info:', e);
+      }
+    }
+
+    // =========================================================================
     // JALANKAN SAAT HALAMAN DIMUAT
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
+      setupPWA();
       syncInputsFromState();
       bindInputs();
       renderPreview();
